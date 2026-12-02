@@ -1,4 +1,4 @@
-# QUANTIX — Plataforma Tecnológica, IA, Ciberseguridad & Asesoría Jurídica
+# QUANTIX - Plataforma Tecnológica, IA, Ciberseguridad & Asesoría Jurídica
 
 Sitio web corporativo y plataforma interactiva de **QUANTIX**, diseñado con estética minimalista estilo **Starlink / SpaceX**, barra de navegación superior tipo vidrio esmerilado (*Frosted Glass*), red neuronal interactiva de partículas en segundo plano y arquitectura full-stack en **Node.js + Express** lista para desplegar en **Render**.
 
