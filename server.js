@@ -183,10 +183,10 @@ app.post('/api/chat', async (req, res) => {
         }
 
         const modelsToTry = [
+            'gemini-2.5-flash',
             'gemini-2.5-flash-lite',
-            'gemini-2.0-flash',
-            'gemini-2.0-flash-lite',
-            'gemini-2.5-flash'
+            'gemini-flash-latest',
+            'gemini-2.0-flash'
         ];
 
         const systemContext = `Soy QUANTIX AI, una inteligencia artificial desarrollada por Bevans.
@@ -240,14 +240,38 @@ Pregunta: ${message}`;
             ]);
         }
 
+        async function callGeminiFast(modelName, promptText) {
+            // Use REST v1beta directly so we can set thinkingBudget: 0 (instant reply, no 15s thinking delay)
+            if (typeof fetch === 'function') {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
+                const body = {
+                    contents: [{ role: 'user', parts: [{ text: promptText }] }],
+                    generationConfig: modelName.includes('2.5') || modelName.includes('latest')
+                        ? { thinkingConfig: { thinkingBudget: 0 } }
+                        : {}
+                };
+                const res = await withTimeout(fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                }), 18000);
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data?.error?.message || `HTTP ${res.status}`);
+                }
+                const clean = extractCleanReply(data);
+                if (clean) return clean;
+            }
+            const model = genAI.getGenerativeModel({ model: modelName });
+            const result = await withTimeout(model.generateContent(promptText), 18000);
+            return extractCleanReply(await result.response);
+        }
+
         let text = '';
         let lastError = null;
         for (const modelName of modelsToTry) {
             try {
-                const model = genAI.getGenerativeModel({ model: modelName });
-                const result = await withTimeout(model.generateContent(systemContext), 9000);
-                const response = await result.response;
-                text = extractCleanReply(response);
+                text = await callGeminiFast(modelName, systemContext);
                 if (text) break;
             } catch (err) {
                 lastError = err;
@@ -259,7 +283,7 @@ Pregunta: ${message}`;
             try {
                 const listRes = await withTimeout(
                     fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`),
-                    5000
+                    6000
                 );
                 const listData = await listRes.json();
                 const available = (listData.models || [])
@@ -269,10 +293,7 @@ Pregunta: ${message}`;
 
                 for (const modelName of available.slice(0, 2)) {
                     try {
-                        const model = genAI.getGenerativeModel({ model: modelName });
-                        const result = await withTimeout(model.generateContent(systemContext), 8000);
-                        const response = await result.response;
-                        text = extractCleanReply(response);
+                        text = await callGeminiFast(modelName, systemContext);
                         if (text) break;
                     } catch (err) {
                         lastError = err;
