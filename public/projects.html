@@ -1,0 +1,208 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="logo.png">
+    <title>Proyectos Destacados - QUANTIX</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="network-canvas"></canvas>
+
+    <header class="mobile-topbar">
+        <a href="home.html" class="brand-pill"><img src="images/quantix-icon.png" alt="QUANTIX" class="brand-logo-img"><div class="brand-text"><strong>QUANTIX</strong></div></a>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+    </header>
+
+    <aside class="glass-sidebar" id="glassSidebar">
+        <div class="sidebar-header">
+            <a href="home.html" class="brand-pill"><img src="images/quantix-icon.png" alt="QUANTIX" class="brand-logo-img"><div class="brand-text"><strong>QUANTIX</strong></div></a>
+        </div>
+        <div class="sidebar-user">
+            <div class="user-avatar"><span id="sidebar-user-avatar">Q</span><span class="user-status-dot"></span></div>
+            <div class="user-meta">
+                <div class="user-name-row"><strong id="sidebar-user-name">Visitante</strong><span class="pro-badge">AI</span></div>
+                <div class="user-sub" id="sidebar-user-sub">Explora QUANTIX</div>
+            </div>
+        </div>
+        <div class="sidebar-section-label">Navegación</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg></span>Inicio</a></li>
+            <li><a href="products.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span>Servicios</a></li>
+            <li><a href="projects.html" class="active"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span>Proyectos Destacados</a></li>
+            <li><a href="downloads.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>Descargas</a></li>
+            <li><a href="chat.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/></svg></span>Asesor IA</a></li>
+            <li><a href="about.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 14.5c2.2.4 4.5 2.1 4.5 5.5"/></svg></span>Nosotros</a></li>
+            <li><a href="contact.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Solicitudes</a></li>
+            <li style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14);"><a href="legal.html" class="legal-pill"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 7h6l-3-7zM17 7l-3 7h6l-3-7zM8 21h8"/></svg></span>Derecho Laboral</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="lang-switch-btn" onclick="toggleLanguage()" title="Cambiar idioma / Switch language" aria-label="Cambiar idioma"><svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/></svg><span class="lang-btn-label">ES</span></button>
+            <ul class="sidebar-nav" style="flex:0;">
+                <li id="auth-nav-link"><a href="auth.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V7l7-4z"/><circle cx="12" cy="11" r="2.2"/><path d="M9 16.2c.8-1.2 1.8-1.7 3-1.7s2.2.5 3 1.7"/></svg></span>Registro / Login</a></li>
+                <li id="logout-nav-link" style="display:none;"><a href="#" onclick="logout(); return false;"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span>Cerrar Sesión</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="starlink-page">
+        <!-- Hero Fullscreen -->
+        <section class="spacex-section starlink-hero">
+            <div class="spacex-media">
+                <img src="images/wwallace-terminal.jpg" alt="Proyectos Destacados QUANTIX" class="spacex-bg-img">
+                <video class="spacex-bg-video is-playing" autoplay muted loop playsinline poster="images/wwallace-terminal.jpg" onerror="this.style.display='none'">
+                    <source src="video/6.mp4" type="video/mp4" onerror="this.parentElement.style.display='none'">
+                </video>
+            </div>
+            <div class="spacex-scrim"></div>
+            <div class="spacex-content">
+                <span class="spacex-kicker">PORTAFOLIO DE INGENIERÍA · QUANTIX</span>
+                <h1 class="spacex-title">Proyectos Destacados</h1>
+                <p class="spacex-desc">Soluciones reales en Ciberseguridad, Visión Artificial, Comunicaciones TCP/IP, Aplicaciones Web y Mecatrónica.</p>
+                <div class="spacex-actions">
+                    <a href="wwallace.html" class="spacex-btn primary">Explorar WWALLACE</a>
+                    <a href="#proyectos-lista" class="spacex-btn">Ver Portafolio ↓</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Split on Pure Black: WWALLACE -->
+        <section class="starlink-band" id="proyectos-lista">
+            <div class="starlink-band-inner starlink-split">
+                <div>
+                    <span class="starlink-kicker">PROYECTO ESTRELLA · PENTESTING &amp; IA LOCAL</span>
+                    <h2 class="starlink-heading">WWALLACE V1 &amp; V2</h2>
+                    <p class="starlink-lead" style="margin-bottom: 24px;">
+                        Suite automatizada de auditoría web y hacking ético en contenedor Kali Linux orquestada por IA local (Ollama), con control de tasa, detección OWASP Top 10 y reportes ejecutivos.
+                    </p>
+                    <div class="spacex-actions">
+                        <a href="wwallace.html" class="spacex-btn primary">Explorar WWALLACE →</a>
+                        <a href="contact.html?service=WWALLACE%20Ciberseguridad%20y%20Auditoría" class="spacex-btn">Solicitar Auditoría</a>
+                    </div>
+                </div>
+                <div class="starlink-split-media" style="background: radial-gradient(circle at center, rgba(0,229,255,0.12), #000 75%);">
+                    <img src="images/wwallace-logo.png" alt="WWALLACE" style="object-fit: contain; padding: 24px;">
+                </div>
+            </div>
+        </section>
+
+        <!-- Filterable Projects Grid on Pure Black -->
+        <section class="starlink-band">
+            <div class="starlink-band-inner">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+                    <div>
+                        <span class="starlink-kicker">REPOSITORIOS &amp; DESARROLLOS</span>
+                        <h2 class="starlink-heading" style="margin-bottom: 0;">Arquitecturas en Producción</h2>
+                    </div>
+                    <div class="filter-bar" style="margin-bottom: 0;">
+                        <button class="filter-btn active" onclick="filterProjects('all', this)">Todos</button>
+                        <button class="filter-btn" onclick="filterProjects('security', this)">Ciberseguridad</button>
+                        <button class="filter-btn" onclick="filterProjects('ai', this)">Software &amp; IA</button>
+                        <button class="filter-btn" onclick="filterProjects('web', this)">Desarrollo Web</button>
+                        <button class="filter-btn" onclick="filterProjects('iot', this)">Mecatrónica &amp; IoT</button>
+                    </div>
+                </div>
+
+                <div class="visual-grid-2" id="projects-grid">
+                    <article class="visual-card project-item" data-cat="ai" style="min-height: 350px;">
+                        <img src="images/project-yolo-kalman.jpg" alt="AI-YOLO-Kalman-Tracker-detection" class="visual-card-img">
+                        <div class="visual-card-overlay"></div>
+                        <div class="visual-card-body">
+                            <div class="chip-row"><span class="chip">YOLO</span><span class="chip">Kalman Filter</span><span class="chip">Visión Artificial</span></div>
+                            <h3>AI-YOLO-Kalman-Tracker</h3>
+                            <p>Detección de objetos en tiempo real con YOLO combinada con Filtro de Kalman para seguimiento predictivo.</p>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <a href="https://github.com/elga21/AI-YOLO-Kalman-Tracker-detection" target="_blank" class="btn btn-primary" style="padding:8px 14px; font-size:0.82rem;">Ver en GitHub →</a>
+                                <a href="contact.html?service=AI-YOLO-Kalman-Tracker" class="btn btn-glass" style="padding:8px 14px; font-size:0.82rem;">Cotizar</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="visual-card project-item" data-cat="web" style="min-height: 350px;">
+                        <img src="images/project-appa-cuentas.jpg" alt="Appa Cuentas" class="visual-card-img">
+                        <div class="visual-card-overlay"></div>
+                        <div class="visual-card-body">
+                            <div class="chip-row"><span class="chip">App Web / Móvil</span><span class="chip">Finanzas</span><span class="chip">Control de Cuentas</span></div>
+                            <h3>Appa Cuentas</h3>
+                            <p>Gestión clara de cuentas, control de movimientos, saldos y organización financiera personal o empresarial.</p>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <a href="https://github.com/elga21/appa-cuentas" target="_blank" class="btn btn-primary" style="padding:8px 14px; font-size:0.82rem;">Ver en GitHub →</a>
+                                <a href="contact.html?service=Appa%20Cuentas" class="btn btn-glass" style="padding:8px 14px; font-size:0.82rem;">Cotizar</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="visual-card project-item" data-cat="iot" style="min-height: 350px;">
+                        <img src="images/project-tcpip-rust-unity.jpg" alt="Comunicación TCP/IP Rust Python Unity" class="visual-card-img">
+                        <div class="visual-card-overlay"></div>
+                        <div class="visual-card-body">
+                            <div class="chip-row"><span class="chip">Rust</span><span class="chip">Python</span><span class="chip">Unity 3D · TCP/IP</span></div>
+                            <h3>Comunicación TCP/IP · Rust, Python &amp; Unity</h3>
+                            <p>Comunicación en red TCP/IP de baja latencia conectando motores en Rust y Python con simulación 3D en Unity.</p>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <a href="https://github.com/elga21/ComunicacionTCPIP_RUST_PYTHON_UNITY" target="_blank" class="btn btn-primary" style="padding:8px 14px; font-size:0.82rem;">Ver en GitHub →</a>
+                                <a href="contact.html?service=Comunicación%20TCP/IP%20Rust%20Python%20Unity" class="btn btn-glass" style="padding:8px 14px; font-size:0.82rem;">Cotizar</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="visual-card project-item" data-cat="security" style="min-height: 350px;">
+                        <img src="images/wwallace-terminal.jpg" alt="WWALLACE Auditoría Kali Docker" class="visual-card-img">
+                        <div class="visual-card-overlay"></div>
+                        <div class="visual-card-body">
+                            <div class="chip-row"><span class="chip">Kali Linux</span><span class="chip">Ollama IA</span><span class="chip">Pentesting</span></div>
+                            <h3>WWALLACE · Suite Auditoría Web</h3>
+                            <p>Contenedor Docker sobre Kali Linux con Planner IA, Nuclei, Nmap, SQLMap y generación automática de informes.</p>
+                            <a href="wwallace.html" class="btn btn-primary" style="padding:8px 16px; font-size:0.84rem;">Ver Detalles Técnicos →</a>
+                        </div>
+                    </article>
+
+                    <article class="visual-card project-item" data-cat="iot" style="min-height: 350px;">
+                        <img src="images/project-iot.jpg" alt="Nodo IoT y Telemetría" class="visual-card-img">
+                        <div class="visual-card-overlay"></div>
+                        <div class="visual-card-body">
+                            <div class="chip-row"><span class="chip">ESP32 / C++</span><span class="chip">PCB Custom</span><span class="chip">SolidWorks 3D</span></div>
+                            <h3>Nodo IoT &amp; Telemetría Inalámbrica</h3>
+                            <p>Hardware a medida con sensores de precisión, diseño 3D en SolidWorks y transmisión de datos a la nube.</p>
+                            <a href="contact.html?service=Proyecto%20Similar%20IoT" class="btn btn-glass" style="padding:8px 16px; font-size:0.84rem;">Solicitar similar →</a>
+                        </div>
+                    </article>
+
+                    <article class="visual-card project-item" data-cat="ai" style="min-height: 350px;">
+                        <img src="images/service-software.jpg" alt="Asistentes IA Corporativos" class="visual-card-img">
+                        <div class="visual-card-overlay"></div>
+                        <div class="visual-card-body">
+                            <div class="chip-row"><span class="chip">Gemini AI</span><span class="chip">API REST</span><span class="chip">Automatización</span></div>
+                            <h3>Asistentes IA &amp; Automatización</h3>
+                            <p>Chatbots asesores entrenados para atención al cliente, calificación de leads y soporte 24/7.</p>
+                            <a href="chat.html" class="btn btn-primary" style="padding:8px 16px; font-size:0.84rem;">Probar Asesor IA →</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <div class="spacex-footer-wrap">
+            <footer class="site-footer" style="margin-top: 0;">
+                <span>© 2026 <strong>QUANTIX</strong>. Todos los derechos reservados.</span>
+                <span>Tecnología, IA, Ciberseguridad &amp; Asesoría Jurídica Laboral</span>
+            </footer>
+        </div>
+    </main>
+
+    <a href="chat.html" class="ai-fab"><svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/></svg> Asesor IA</a>
+    <script src="network.js"></script>
+    <script src="script.js"></script>
+    <script src="i18n.js"></script>
+    <script>
+        function filterProjects(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.project-item').forEach(card => {
+                card.style.display = (category === 'all' || card.dataset.cat === category) ? 'flex' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

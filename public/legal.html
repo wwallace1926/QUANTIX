@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="logo.png">
+    <title>Asesoría Jurídica en Derecho Laboral - Eliana Margarita Moreno Durán</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="legal-theme">
+    <canvas id="network-canvas"></canvas>
+
+    <header class="mobile-topbar">
+        <a href="home.html" class="brand-pill"><img src="images/quantix-icon.png" alt="QUANTIX" class="brand-logo-img"><div class="brand-text"><strong>QUANTIX</strong></div></a>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+    </header>
+
+    <aside class="glass-sidebar" id="glassSidebar">
+        <div class="sidebar-header">
+            <a href="home.html" class="brand-pill"><img src="images/quantix-icon.png" alt="QUANTIX" class="brand-logo-img"><div class="brand-text"><strong>QUANTIX</strong></div></a>
+        </div>
+        <div class="sidebar-user">
+            <div class="user-avatar"><span id="sidebar-user-avatar">Q</span><span class="user-status-dot"></span></div>
+            <div class="user-meta">
+                <div class="user-name-row"><strong id="sidebar-user-name">Visitante</strong><span class="pro-badge">LEGAL</span></div>
+                <div class="user-sub" id="sidebar-user-sub">Asesoría Laboral</div>
+            </div>
+        </div>
+        <div class="sidebar-section-label">Navegación</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg></span>Inicio</a></li>
+            <li><a href="products.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span>Servicios</a></li>
+            <li><a href="projects.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span>Proyectos Destacados</a></li>
+            <li><a href="downloads.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>Descargas</a></li>
+            <li><a href="chat.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/></svg></span>Asesor IA</a></li>
+            <li><a href="about.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 14.5c2.2.4 4.5 2.1 4.5 5.5"/></svg></span>Nosotros</a></li>
+            <li><a href="contact.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Solicitudes</a></li>
+            <li style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14);"><a href="legal.html" class="legal-pill active"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 7h6l-3-7zM17 7l-3 7h6l-3-7zM8 21h8"/></svg></span>Derecho Laboral</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="lang-switch-btn" onclick="toggleLanguage()" title="Cambiar idioma / Switch language" aria-label="Cambiar idioma"><svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/></svg><span class="lang-btn-label">ES</span></button>
+            <ul class="sidebar-nav" style="flex:0;">
+                <li id="auth-nav-link"><a href="auth.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V7l7-4z"/><circle cx="12" cy="11" r="2.2"/><path d="M9 16.2c.8-1.2 1.8-1.7 3-1.7s2.2.5 3 1.7"/></svg></span>Registro / Login</a></li>
+                <li id="logout-nav-link" style="display:none;"><a href="#" onclick="logout(); return false;"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span>Cerrar Sesión</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="starlink-page">
+        <!-- Fullscreen Legal Hero -->
+        <section class="spacex-section starlink-hero">
+            <div class="spacex-media">
+                <img src="images/legal-hero.jpg" alt="Asesoría Jurídica en Derecho Laboral" class="spacex-bg-img">
+                <video class="spacex-bg-video is-playing" autoplay muted loop playsinline poster="images/legal-hero.jpg" onerror="this.style.display='none'">
+                    <source src="video/8.mp4" type="video/mp4" onerror="this.parentElement.style.display='none'">
+                </video>
+            </div>
+            <div class="spacex-scrim"></div>
+            <div class="spacex-content">
+                <span class="spacex-kicker" style="color: #f3d27a;">DIVISIÓN JURÍDICA INDEPENDIENTE</span>
+                <h1 class="spacex-title legal-serif" style="text-transform: none;">Asesoría en Derecho Laboral</h1>
+                <p class="spacex-desc">Acompañamiento legal estratégico, riguroso y humano para trabajadores y empresas en la protección de sus derechos y relaciones laborales.</p>
+                <div class="spacex-actions">
+                    <a href="#consulta-juridica" class="spacex-btn primary" style="border-color:#f3d27a; color:#f3d27a; background:rgba(212,175,55,0.14);">Solicitar Consulta</a>
+                    <a href="#areas-laborales" class="spacex-btn">Áreas de Práctica ↓</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pure Black Minimalist Band: Lawyer Profile + Practice Areas -->
+        <section class="starlink-band" id="areas-laborales">
+            <div class="starlink-band-inner starlink-split">
+                <div>
+                    <span class="starlink-kicker" style="color: #f3d27a;">ABOGADA · MAGÍSTER Y ESPECIALISTA</span>
+                    <h2 class="starlink-heading legal-serif" style="text-transform: none;">Eliana Margarita Moreno Durán</h2>
+                    <p style="color: #f3d27a; font-weight: 600; font-size: 0.94rem; margin-bottom: 14px;">
+                        Abogada | Derecho Laboral | Seguridad Social | Relaciones Laborales | Negociación Colectiva | RRHH | Bienestar Laboral | Formación | Capacitación | Salario Emocional
+                    </p>
+                    <p class="starlink-lead">
+                        Acompañamiento jurídico y estratégico integral en Derecho Laboral Individual y Colectivo, Seguridad Social, gestión de Talento Humano (RRHH), programas de Bienestar Laboral y Salario Emocional.
+                    </p>
+                </div>
+                <div class="starlink-split-media" style="aspect-ratio: 4 / 5; max-width: 380px; justify-self: center; border-color: rgba(212, 175, 55, 0.45);">
+                    <img src="images/abogada.png" alt="Eliana Margarita Moreno Durán - Abogada Magíster y Especialista">
+                </div>
+            </div>
+
+            <div class="starlink-band-inner starlink-minimal-grid" style="margin-top: 68px;">
+                <div class="starlink-minimal-item" style="border-color: rgba(212, 175, 55, 0.35);">
+                    <span class="starlink-kicker" style="color: #f3d27a;">01 · NORMATIVA</span>
+                    <h3 class="legal-serif">Derecho Laboral &amp; Seguridad Social</h3>
+                    <p>Contratos, liquidaciones, defensa ante despidos, pensiones, riesgos laborales y cumplimiento normativo.</p>
+                </div>
+                <div class="starlink-minimal-item" style="border-color: rgba(212, 175, 55, 0.35);">
+                    <span class="starlink-kicker" style="color: #f3d27a;">02 · DIÁLOGO Y DEFENSA</span>
+                    <h3 class="legal-serif">Relaciones Laborales &amp; Negociación Colectiva</h3>
+                    <p>Gestión de relaciones laborales, negociación colectiva, audiencias de conciliación y prevención de conflictos.</p>
+                </div>
+                <div class="starlink-minimal-item" style="border-color: rgba(212, 175, 55, 0.35);">
+                    <span class="starlink-kicker" style="color: #f3d27a;">03 · TALENTO HUMANO</span>
+                    <h3 class="legal-serif">RRHH, Bienestar, Formación &amp; Salario Emocional</h3>
+                    <p>Estrategias de bienestar laboral, capacitación empresarial, formación de equipos y diseño de salario emocional.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pure Black Consultation Form -->
+        <section class="starlink-band" id="consulta-juridica">
+            <div class="starlink-band-inner" style="max-width: 860px;">
+                <span class="starlink-kicker" style="color: #f3d27a;">ATENCIÓN CONFIDENCIAL</span>
+                <h2 class="starlink-heading legal-serif" style="text-transform: none;">Solicitar Asesoría Jurídica Laboral</h2>
+                <p class="starlink-lead" style="margin-bottom: 28px;">
+                    Tus datos se registran de forma confidencial para que la Dra. Eliana Margarita Moreno Durán se comunique contigo.
+                </p>
+
+                <form id="legal-request-form" onsubmit="submitRequestForm(event, 'legal-request-form', 'legal.html')" class="glass-card" style="padding: 30px; border-color: rgba(212, 175, 55, 0.32);">
+                    <input type="hidden" name="area" value="Derecho Laboral">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nombre completo *</label>
+                            <input type="text" name="name" class="glass-input" placeholder="Tu nombre completo" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Correo electrónico *</label>
+                            <input type="email" name="email" class="glass-input" placeholder="correo@ejemplo.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp / Teléfono *</label>
+                            <input type="tel" name="phone" class="glass-input" placeholder="+57 300 000 0000" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de consulta laboral</label>
+                            <select name="serviceType" class="glass-select">
+                                <option value="Asesoría Despido / Liquidación">Despido / Liquidación</option>
+                                <option value="Revisión de Contrato Laboral">Revisión de Contrato Laboral</option>
+                                <option value="Seguridad Social / Pensiones">Seguridad Social / Pensiones</option>
+                                <option value="Asesoría Empresarial Laboral">Asesoría Empresarial Laboral</option>
+                                <option value="Otro tema de Derecho Laboral">Otro tema de Derecho Laboral</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label>Resumen de tu caso o consulta *</label>
+                            <textarea name="message" class="glass-textarea" placeholder="Describe brevemente tu situación laboral..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 16px;">Enviar Consulta Jurídica</button>
+                    <div class="form-status"></div>
+                </form>
+            </div>
+        </section>
+
+        <div class="spacex-footer-wrap">
+            <footer class="site-footer" style="margin-top: 0;">
+                <span>© 2026 <strong>QUANTIX</strong>. Todos los derechos reservados.</span>
+                <span>Tecnología, IA, Ciberseguridad &amp; Asesoría Jurídica Laboral</span>
+            </footer>
+        </div>
+    </main>
+
+    <script src="network.js"></script>
+    <script src="script.js"></script>
+    <script src="i18n.js"></script>
+</body>
+</html>

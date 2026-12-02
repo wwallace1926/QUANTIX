@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="logo.png">
+    <title>WWALLACE - Suite de Hacking Ético &amp; Auditoría IA | QUANTIX</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .terminal-box {
+            background: rgba(5, 10, 16, 0.88);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            border-radius: 16px;
+            padding: 18px 20px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.84rem;
+            color: #a5f3fc;
+            overflow-x: auto;
+            line-height: 1.55;
+            box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.08);
+        }
+        .terminal-box .cmd-comment { color: #64748b; }
+        .terminal-box .cmd-accent { color: #34d399; font-weight: 600; }
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .spec-table th, .spec-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: left;
+        }
+        .spec-table th {
+            color: var(--accent-color);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .ascii-banner {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.68rem;
+            line-height: 1.15;
+            color: #34d399;
+            text-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+            overflow-x: auto;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="network-canvas"></canvas>
+
+    <!-- Mobile Topbar -->
+    <header class="mobile-topbar">
+        <a href="home.html" class="brand-pill"><img src="images/quantix-icon.png" alt="QUANTIX" class="brand-logo-img"><div class="brand-text"><strong>QUANTIX</strong></div></a>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+    </header>
+
+    <!-- Top Glass Navbar -->
+    <aside class="glass-sidebar" id="glassSidebar">
+        <div class="sidebar-header">
+            <a href="home.html" class="brand-pill"><img src="images/quantix-icon.png" alt="QUANTIX" class="brand-logo-img"><div class="brand-text"><strong>QUANTIX</strong></div></a>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar">
+                <span id="sidebar-user-avatar">Q</span>
+                <span class="user-status-dot"></span>
+            </div>
+            <div class="user-meta">
+                <div class="user-name-row">
+                    <strong id="sidebar-user-name">Visitante</strong>
+                    <span class="pro-badge">AI</span>
+                </div>
+                <div class="user-sub" id="sidebar-user-sub">Explora QUANTIX</div>
+            </div>
+        </div>
+
+        <div class="sidebar-section-label">Navegación</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg></span>Inicio</a></li>
+            <li><a href="products.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span>Servicios</a></li>
+            <li><a href="projects.html" class="active"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span>Proyectos Destacados</a></li>
+            <li><a href="downloads.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>Descargas</a></li>
+            <li><a href="chat.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/></svg></span>Asesor IA</a></li>
+            <li><a href="about.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 14.5c2.2.4 4.5 2.1 4.5 5.5"/></svg></span>Nosotros</a></li>
+            <li><a href="contact.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Solicitudes</a></li>
+            <li style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14);"><a href="legal.html" class="legal-pill"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 7h6l-3-7zM17 7l-3 7h6l-3-7zM8 21h8"/></svg></span>Derecho Laboral</a></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <button type="button" class="lang-switch-btn" onclick="toggleLanguage()" title="Cambiar idioma / Switch language" aria-label="Cambiar idioma"><svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/></svg><span class="lang-btn-label">ES</span></button>
+            <ul class="sidebar-nav" style="flex:0;">
+                <li id="auth-nav-link"><a href="auth.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V7l7-4z"/><circle cx="12" cy="11" r="2.2"/><path d="M9 16.2c.8-1.2 1.8-1.7 3-1.7s2.2.5 3 1.7"/></svg></span>Registro / Login</a></li>
+                <li id="logout-nav-link" style="display:none;"><a href="#" onclick="logout(); return false;"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span>Cerrar Sesión</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-shell">
+        <!-- Ethical Hacker Hero Pitch -->
+        <section class="hero-showcase glass-card" style="border-color: rgba(0, 229, 255, 0.38);">
+            <img src="images/wwallace-terminal.jpg" alt="WWALLACE Hacking Ético en Kali Linux" class="hero-bg-img">
+            <div class="hero-overlay"></div>
+
+            <div class="hero-text-col">
+                <span class="eyebrow-pill">🛡️ PRODUCTO ESTRELLA DE PENTESTING · BY QUANTIX</span>
+                <h1 class="hero-title">Ataca como un Adversario. <span class="gradient-text">Defiende con IA Local.</span></h1>
+                <p class="hero-subtitle">
+                    En auditoría ofensiva no gana quien lanza más ruido, sino quien piensa antes de disparar. <strong>WWALLACE</strong> es mi suite automatizada de hacking ético y diagnóstico DAST en contenedor <strong>Kali Linux</strong>: ejecuta escaneos quirúrgicos, razona la superficie de ataque con <strong>Ollama 100% local</strong> y entrega informes ejecutivos con código remediado listo para producción.
+                </p>
+                <div class="hero-actions">
+                    <a href="contact.html?service=Auditoría%20y%20Licencia%20WWALLACE" class="btn btn-primary">Solicitar Auditoría / Demo →</a>
+                    <a href="#arquitectura-v2" class="btn btn-glass">Ver Arquitectura V1 &amp; V2</a>
+                </div>
+            </div>
+
+            <div class="hero-visual-col" style="justify-items: center;">
+                <img src="images/wwallace-logo.png" alt="Logo oficial WWALLACE" style="width: 100%; max-width: 360px; filter: drop-shadow(0 0 28px rgba(0, 229, 255, 0.35));">
+                <div class="floating-stat-row" style="width: 100%;">
+                    <div class="stat-glass">
+                        <strong>100% Local</strong>
+                        <span>IA Ollama Privada</span>
+                    </div>
+                    <div class="stat-glass">
+                        <strong>5 req/s</strong>
+                        <span>Sigilo &amp; Control</span>
+                    </div>
+                    <div class="stat-glass">
+                        <strong>Kali Docker</strong>
+                        <span>Despliegue Instantáneo</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Showcase: Why Ethical Hackers Choose WWALLACE -->
+        <div class="section-header">
+            <div>
+                <h2>¿Por qué <span class="gradient-text">WWALLACE</span>?</h2>
+                <p>Cero fugas a la nube, cero falsos positivos sin contexto: precisión táctica de principio a fin</p>
+            </div>
+        </div>
+
+        <section class="visual-grid-3" style="margin-bottom: 34px;">
+            <article class="visual-card">
+                <img src="images/wwallace-terminal.jpg" alt="Contenedor Kali Linux Portable" class="visual-card-img">
+                <div class="visual-card-overlay"></div>
+                <div class="visual-card-body">
+                    <div class="chip-row"><span class="chip">kalilinux/kali-rolling</span><span class="chip">Docker</span></div>
+                    <h3>Arsenal Portable &amp; Sigiloso</h3>
+                    <p>Empaquetado con <code>nuclei</code>, <code>nmap</code>, <code>nikto</code>, <code>gobuster</code>, <code>whatweb</code>, <code>wafw00f</code> y <code>sqlmap</code>. Limitado a 5 req/s para no tumbar entornos críticos ni disparar alertas innecesarias.</p>
+                </div>
+            </article>
+
+            <article class="visual-card">
+                <img src="images/wwallace-ai.jpg" alt="IA Local con Ollama" class="visual-card-img">
+                <div class="visual-card-overlay"></div>
+                <div class="visual-card-body">
+                    <div class="chip-row"><span class="chip">Ollama REST</span><span class="chip">qwen2.5-coder:7b</span></div>
+                    <h3>IA 100% Offline y Privada</h3>
+                    <p>Tus hallazgos y vulnerabilidades jamás salen de tu red. Todo se procesa localmente vía <code>http://localhost:11434</code> para máxima confidencialidad empresarial.</p>
+                </div>
+            </article>
+
+            <article class="visual-card">
+                <img src="images/project-wwallace.jpg" alt="Reportes CVSS y OWASP Top 10" class="visual-card-img">
+                <div class="visual-card-overlay"></div>
+                <div class="visual-card-body">
+                    <div class="chip-row"><span class="chip">CVSS v3.1</span><span class="chip">OWASP Top 10</span></div>
+                    <h3>Reportes Listos para Gerencia y Dev</h3>
+                    <p>Redacta informes en Markdown (<code>./reports</code>) con severidad estimada, mapeo OWASP Top 10 y parches de código seguro listos para aplicar.</p>
+                </div>
+            </article>
+        </section>
+
+        <!-- V1 vs V2 Cognitive Orchestration -->
+        <div class="section-header" id="arquitectura-v2">
+            <div>
+                <h2>Evolución <span class="gradient-text">V1 &amp; V2</span></h2>
+                <p>Dos motores independientes: flujo directo de 7 fases en V1 y orquestación cognitiva adaptativa en V2</p>
+            </div>
+        </div>
+
+        <section class="visual-grid-2" style="margin-bottom: 34px;">
+            <div class="glass-card" style="padding: 28px;">
+                <span class="eyebrow-pill" style="margin-bottom: 12px;">VERSIÓN 1 · FLUJO DIRECTO SECUENCIAL</span>
+                <h3 style="font-size: 1.4rem; margin-bottom: 10px;">WWALLACE V1 — Diagnóstico DAST Automatizado</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6; margin-bottom: 16px;">
+                    Ideal para auditorías rápidas y estandarizadas sobre aplicaciones autorizadas. Ejecuta un flujo limpio desde el arte ASCII táctico hasta el reporte final:
+                </p>
+                <ul style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.75; padding-left: 18px;">
+                    <li><strong>Despliegue inmediato:</strong> <code>./run.sh</code> o <code>docker-compose run --rm wwallace</code>.</li>
+                    <li><strong>Control de tasa:</strong> escaneo controlado con <code>nuclei</code> a <code>-rate-limit 5</code>.</li>
+                    <li><strong>Persistencia total:</strong> guarda JSON crudos e informes <code>.md</code> en <code>./reports</code>.</li>
+                </ul>
+            </div>
+
+            <div class="glass-card" style="padding: 28px; border-color: rgba(0, 229, 255, 0.42);">
+                <span class="eyebrow-pill" style="margin-bottom: 12px;">VERSIÓN 2 · MOTOR COGNITIVO EN 2 FASES</span>
+                <h3 style="font-size: 1.4rem; margin-bottom: 10px;">WWALLACE V2 — Orquestación Adaptativa por IA</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6; margin-bottom: 16px;">
+                    Pensado como un pentester humano: reconoce, razona la estrategia antes de atacar y correlaciona cada evidencia al final:
+                </p>
+                <ul style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.75; padding-left: 18px;">
+                    <li><strong>1. Planner IA:</strong> analiza <code>whatweb</code>, <code>wafw00f</code> y <code>nmap</code> y crea <code>Plan_Estrategico_*.txt</code>.</li>
+                    <li><strong>2. Suite Adaptativa:</strong> ejecuta <code>nikto</code>, <code>gobuster</code>, <code>nuclei</code> y <code>sqlmap</code> dirigido.</li>
+                    <li><strong>3. Report IA (Triaje):</strong> genera <code>Informe_WWALLACE_V2_*.md</code> con CVSS v3.1, OWASP y remediación.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Dynamic Military Auth & ASCII Preview -->
+        <section class="visual-grid-2" style="margin-bottom: 34px; align-items: stretch;">
+            <div class="glass-card" style="padding: 26px;">
+                <span class="eyebrow-pill" style="margin-bottom: 12px;">🔐 SEGURIDAD DE ACCESO TÁCTICO</span>
+                <h3 style="font-size: 1.3rem; margin-bottom: 10px;">Autenticación Dinámica Horaria (V2)</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 14px;">
+                    Para evitar ejecuciones accidentales o no autorizadas, WWALLACE V2 exige una clave dinámica calculada con la hora militar (24h) del sistema, concediendo un máximo de 3 intentos antes de abortar:
+                </p>
+                <div class="terminal-box">
+                    <div><span class="cmd-comment"># Formato oficial:</span></div>
+                    <div><span class="cmd-accent">WWALLACE-AUTH-2026-&lt;HH&gt;</span></div>
+                    <br>
+                    <div><span class="cmd-comment"># Ejemplos en tiempo real:</span></div>
+                    <div>02:15 AM &rarr; WWALLACE-AUTH-2026-02</div>
+                    <div>01:45 PM &rarr; WWALLACE-AUTH-2026-13</div>
+                    <div>08:00 PM &rarr; WWALLACE-AUTH-2026-20</div>
+                    <div>11:30 PM &rarr; WWALLACE-AUTH-2026-23</div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding: 26px; display: flex; flex-direction: column; justify-content: center;">
+                <div class="ascii-banner">              .:=+*#%@@@@@@@@%#*+=:.
+             .-+#@@@@@@@@@@@@@@@@@@#+-
+            .=#@@@@@@%#*++++*#%@@@@@@#=.
+           .+@@@@@#+-..      ..-+%@@@@@+.
+           =@@@@#-.              .-#@@@@=
+          .@@@@*.                  .*@@@@.
+          :@@@@:                    :@@@@:
+          .@@@@:                    .@@@@.
+           +@@@*.                  .*@@@+
+        ..:=#@@@#-.              .-#@@@#=:.
+     .-+*#%@@@@@@@#+-..      ..-+%@@@@@@@%#*+-.
+   .=#@@@@@@@@@@@@@@@%#*++++*#%@@@@@@@@@@@@@@@#=.
+  .+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@+.
+  =@@@@@@@@@%#*+====================+*#%@@@@@@@@@=
+ .%@@@@@@%+:   +--------------------+   :+%@@@@@@%.
+ :@@@@@%+.     |  &gt; root@sys:~# _   |     .+%@@@@@:
+ :@@@@@:       |  [|||||||||| 100%] |       :@@@@@:
+ :@@@@@:       |  01000010 01001110 |       :@@@@@:
+ .@@@@@+.      |  &gt; access_granted  |      .+@@@@@.
+  +@@@@@%+:    +--------------------+    :+%@@@@@+
+   =#@@@@@@%#*===--::::::::::::::--===*#%@@@@@@#=
+    .-+*%@@@@@@@%#**++========++**#%@@@@@@@%*+-.
+        ..::--==++**##%%%%%%%%##**++==--::..
+                W W A L L A C E</div>
+            </div>
+        </section>
+
+        <!-- Deployment, Structure & Env Vars -->
+        <section class="visual-grid-2" style="margin-bottom: 34px;">
+            <div class="glass-card" style="padding: 26px;">
+                <h3 style="margin-bottom: 12px;">Puesta en Marcha en Kali Linux</h3>
+                <div class="terminal-box" style="margin-bottom: 14px;">
+                    <div><span class="cmd-comment"># 1. Docker &amp; permisos sin sudo</span></div>
+                    <div>sudo apt update &amp;&amp; sudo apt install -y docker.io docker-compose</div>
+                    <div>sudo systemctl enable --now docker</div>
+                    <div>sudo usermod -aG docker $USER &amp;&amp; newgrp docker</div>
+                    <br>
+                    <div><span class="cmd-comment"># 2. Ollama local + modelo de código</span></div>
+                    <div>curl -fsSL https://ollama.com/install.sh | sh</div>
+                    <div>ollama pull qwen2.5-coder:7b</div>
+                    <br>
+                    <div><span class="cmd-comment"># 3. Ejecutar WWALLACE V1 o V2</span></div>
+                    <div>cd WWALLACE_V2 &amp;&amp; chmod +x run.sh &amp;&amp; ./run.sh</div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding: 26px; display: grid; gap: 18px;">
+                <div>
+                    <h3 style="margin-bottom: 10px;">Estructura del Contenedor</h3>
+                    <div class="terminal-box">
+WWALLACE/
+├── Dockerfile         <span class="cmd-comment"># Imagen Kali Linux</span>
+├── docker-compose.yml <span class="cmd-comment"># Orquestación y volúmenes</span>
+├── run.sh             <span class="cmd-comment"># Lanzador rápido</span>
+├── wwallace.py        <span class="cmd-comment"># Orquestador Python</span>
+└── reports/           <span class="cmd-comment"># JSONs e informes .md</span></div>
+                </div>
+
+                <div>
+                    <h3 style="margin-bottom: 8px;">Variables de Entorno</h3>
+                    <table class="spec-table">
+                        <thead>
+                            <tr><th>Variable</th><th>Por Defecto</th><th>Función</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>OLLAMA_HOST</code></td><td><code>http://localhost:11434</code></td><td>API local de Ollama</td></tr>
+                            <tr><td><code>OLLAMA_MODEL</code></td><td><code>qwen2.5-coder:7b</code></td><td>Modelo LLM local (<code>llama3.1:8b</code>, etc.)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA -->
+        <section class="glass-card" style="padding: 32px; text-align: center; border-color: rgba(0, 229, 255, 0.35);">
+            <h2 style="font-size: clamp(1.5rem, 2.5vw, 2.1rem); margin-bottom: 10px;">
+                ¿Listo para auditar tu infraestructura con <span class="gradient-text">WWALLACE</span>?
+            </h2>
+            <p style="color: var(--text-secondary); max-width: 640px; margin: 0 auto 22px;">
+                Solicita una auditoría ética profesional para tu organización o agenda una demostración técnica de WWALLACE V1 &amp; V2 con el equipo de QUANTIX.
+            </p>
+            <div class="hero-actions" style="justify-content: center;">
+                <a href="contact.html?service=Auditoría%20de%20Seguridad%20WWALLACE" class="btn btn-primary">Solicitar Auditoría / Demo →</a>
+                <a href="chat.html" class="btn btn-glass">Consultar con Asesor IA</a>
+            </div>
+        </section>
+
+        <footer class="site-footer">
+            <span>© 2026 <strong>QUANTIX</strong>. Todos los derechos reservados.</span>
+            <span>Tecnología, IA, Ciberseguridad &amp; Asesoría Jurídica Laboral</span>
+        </footer>
+    </main>
+
+    <a href="chat.html" class="ai-fab"><svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/></svg> Asesor IA</a>
+
+    <script src="network.js"></script>
+    <script src="script.js"></script>
+    <script src="i18n.js"></script>
+</body>
+</html>

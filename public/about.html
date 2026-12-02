@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="logo.png">
+    <title>Nosotros - QUANTIX</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="network-canvas"></canvas>
+
+    <header class="mobile-topbar">
+        <a href="home.html" class="brand-pill"><img src="images/quantix-icon.png" alt="QUANTIX" class="brand-logo-img"><div class="brand-text"><strong>QUANTIX</strong></div></a>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+    </header>
+
+    <aside class="glass-sidebar" id="glassSidebar">
+        <div class="sidebar-header">
+            <a href="home.html" class="brand-pill"><img src="images/quantix-icon.png" alt="QUANTIX" class="brand-logo-img"><div class="brand-text"><strong>QUANTIX</strong></div></a>
+        </div>
+        <div class="sidebar-user">
+            <div class="user-avatar"><span id="sidebar-user-avatar">Q</span><span class="user-status-dot"></span></div>
+            <div class="user-meta">
+                <div class="user-name-row"><strong id="sidebar-user-name">Visitante</strong><span class="pro-badge">AI</span></div>
+                <div class="user-sub" id="sidebar-user-sub">Explora QUANTIX</div>
+            </div>
+        </div>
+        <div class="sidebar-section-label">Navegación</div>
+        <ul class="sidebar-nav">
+            <li><a href="home.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg></span>Inicio</a></li>
+            <li><a href="products.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span>Servicios</a></li>
+            <li><a href="projects.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span>Proyectos Destacados</a></li>
+            <li><a href="downloads.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>Descargas</a></li>
+            <li><a href="chat.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/></svg></span>Asesor IA</a></li>
+            <li><a href="about.html" class="active"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 14.5c2.2.4 4.5 2.1 4.5 5.5"/></svg></span>Nosotros</a></li>
+            <li><a href="contact.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Solicitudes</a></li>
+            <li style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14);"><a href="legal.html" class="legal-pill"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 7h6l-3-7zM17 7l-3 7h6l-3-7zM8 21h8"/></svg></span>Derecho Laboral</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="lang-switch-btn" onclick="toggleLanguage()" title="Cambiar idioma / Switch language" aria-label="Cambiar idioma"><svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/></svg><span class="lang-btn-label">ES</span></button>
+            <ul class="sidebar-nav" style="flex:0;">
+                <li id="auth-nav-link"><a href="auth.html"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V7l7-4z"/><circle cx="12" cy="11" r="2.2"/><path d="M9 16.2c.8-1.2 1.8-1.7 3-1.7s2.2.5 3 1.7"/></svg></span>Registro / Login</a></li>
+                <li id="logout-nav-link" style="display:none;"><a href="#" onclick="logout(); return false;"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span>Cerrar Sesión</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="starlink-page">
+        <!-- Fullscreen Hero -->
+        <section class="spacex-section starlink-hero">
+            <div class="spacex-media">
+                <img src="images/hero-tech.jpg" alt="Equipo QUANTIX" class="spacex-bg-img">
+                <video class="spacex-bg-video is-playing" autoplay muted loop playsinline poster="images/hero-tech.jpg" onerror="this.style.display='none'">
+                    <source src="video/1.mp4" type="video/mp4" onerror="this.parentElement.style.display='none'">
+                </video>
+            </div>
+            <div class="spacex-scrim"></div>
+            <div class="spacex-content">
+                <span class="spacex-kicker">EQUIPO DE INGENIERÍA &amp; INVESTIGACIÓN · QUANTIX</span>
+                <h1 class="spacex-title">Equipo Multidisciplinario de Alto Impacto</h1>
+                <p class="spacex-desc">Ingenieros y desarrolladores especializados en Software, IA, Ciberseguridad, Automatización Industrial, Hardware Embebido y Diseño 3D (SolidWorks).</p>
+                <div class="spacex-actions">
+                    <a href="projects.html" class="spacex-btn primary">Ver Proyectos</a>
+                    <a href="contact.html" class="spacex-btn">Trabaja con Nosotros</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pure Black Minimalist Band: WWALLACE Authorship -->
+        <section class="starlink-band">
+            <div class="starlink-band-inner starlink-split">
+                <div>
+                    <span class="starlink-kicker">AUTORÍA QUANTIX · CIBERTESTING &amp; AUDITORÍA</span>
+                    <h2 class="starlink-heading">Desarrolladores de WWALLACE</h2>
+                    <p class="starlink-lead" style="margin-bottom: 24px;">
+                        En QUANTIX somos los autores de <strong>WWALLACE</strong>, una poderosa herramienta reconocida y ampliamente utilizada en la comunidad de <strong>cibertesting (pentesting)</strong> y en procesos de <strong>auditorías internas de seguridad</strong>, diseñada para fortalecer infraestructuras críticas.
+                    </p>
+                    <div class="spacex-actions">
+                        <a href="wwallace.html" class="spacex-btn primary">Explorar WWALLACE →</a>
+                        <a href="contact.html?service=WWALLACE%20Cibertesting%20y%20Auditorías" class="spacex-btn">Solicitar Auditoría</a>
+                    </div>
+                </div>
+                <div class="starlink-split-media" style="background: radial-gradient(circle at center, rgba(0,229,255,0.12), #000 75%);">
+                    <img src="images/wwallace-logo.png" alt="WWALLACE - Creado por QUANTIX" style="object-fit: contain; padding: 24px;">
+                </div>
+            </div>
+
+            <!-- Minimal 3-Column Specialties on Pure Black -->
+            <div class="starlink-band-inner starlink-minimal-grid" style="margin-top: 68px;">
+                <div class="starlink-minimal-item">
+                    <span class="starlink-kicker">PYTHON · GEMINI AI · VISIÓN</span>
+                    <h3>Inteligencia Artificial</h3>
+                    <p>Asistentes inteligentes, modelos predictivos, visión artificial y automatización cognitiva.</p>
+                </div>
+                <div class="starlink-minimal-item">
+                    <span class="starlink-kicker">NODE.JS · RUST · TYPESCRIPT</span>
+                    <h3>Web, Apps &amp; Cloud</h3>
+                    <p>Interfaces de vidrio minimalista rápidas, seguras y adaptadas a cualquier dispositivo.</p>
+                </div>
+                <div class="starlink-minimal-item">
+                    <span class="starlink-kicker">C++ · IOT · SOLIDWORKS</span>
+                    <h3>Mecatrónica &amp; Hardware</h3>
+                    <p>Sistemas embebidos, robótica aplicada, diseño 3D y telemetría en tiempo real.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leadership & Team Card (At bottom of page on Pure Black) -->
+        <section class="starlink-band">
+            <div class="starlink-band-inner">
+                <div class="glass-card lawyer-profile-card" style="grid-template-columns: 200px 1fr; padding: 26px; border-color: rgba(0, 229, 255, 0.25); margin-bottom: 0; background: rgba(10, 14, 20, 0.7);">
+                    <div class="lawyer-photo-slot" style="border-style: solid; border-color: rgba(0, 229, 255, 0.35); padding: 0;">
+                        <img src="images/ceo-fernando.jpg" alt="Fernando Bevans Cataño - CEO QUANTIX">
+                    </div>
+
+                    <div>
+                        <span class="eyebrow-pill" style="margin-bottom: 10px;">✦ DIRECCIÓN &amp; EQUIPO DE TRABAJO</span>
+                        <h2 style="font-size: clamp(1.4rem, 2.3vw, 1.9rem); margin-bottom: 6px;">
+                            Fernando <span class="gradient-text">Bevans Cataño</span> · CEO
+                        </h2>
+                        <p style="color: var(--text-secondary); line-height: 1.55; margin-bottom: 14px; font-size: 0.94rem;">
+                            Junto a nuestro equipo de especialistas en desarrollo Full Stack, Inteligencia Artificial, Ciberseguridad, Mecatrónica y Diseño CAD 3D, coordinamos cada proyecto desde la investigación inicial hasta su despliegue en producción.
+                        </p>
+                        <a href="https://www.linkedin.com/in/fernando-bevans-cataño-63a268257" target="_blank" class="btn btn-glass" style="padding: 8px 16px; font-size: 0.85rem;">
+                            LinkedIn →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="spacex-footer-wrap">
+            <footer class="site-footer" style="margin-top: 0;">
+                <span>© 2026 <strong>QUANTIX</strong>. Todos los derechos reservados.</span>
+                <span>Tecnología, IA, Ciberseguridad &amp; Asesoría Jurídica Laboral</span>
+            </footer>
+        </div>
+    </main>
+
+    <a href="chat.html" class="ai-fab"><svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/></svg> Asesor IA</a>
+    <script src="network.js"></script>
+    <script src="script.js"></script>
+    <script src="i18n.js"></script>
+</body>
+</html>
