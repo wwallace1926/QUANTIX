@@ -1,0 +1,371 @@
+const express = require('express');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const path = require('path');
+const jwt = require('jsonwebtoken');
+const { registerUser, verifyUserCode, resendVerificationCode, loginUser, getUserProfile, updateUserProfile, saveContact, getDownloads, addDownload, deleteDownload } = require('./db');
+const { syncToGoogleSheets } = require('./googleSheets');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+require('dotenv').config();
+
+// Try to load WhatsApp, but make it optional
+let sendWhatsAppNotification = null;
+try {
+    const whatsapp = require('./whatsapp');
+    sendWhatsAppNotification = whatsapp.sendWhatsAppNotification;
+    whatsapp.initializeWhatsApp();
+    console.log('✅ WhatsApp module loaded');
+} catch (error) {
+    console.log('⚠️ WhatsApp disabled (module not installed)');
+    sendWhatsAppNotification = async () => ({ success: false, message: 'WhatsApp not available' });
+}
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'quantix-secret-key';
+
+app.use(cors());
+app.use(bodyParser.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Serve home.html as default
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'home.html'));
+});
+
+// AI Setup
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+
+// Register User + Send 6-digit confirmation code via Google Apps Script MailApp
+app.post('/api/register', async (req, res) => {
+    try {
+        const { username, password, fullName, email, phone, organization } = req.body;
+        const result = await registerUser({ username, password, fullName, email, phone, organization });
+
+        const mailSync = await syncToGoogleSheets('verificacion_correo', {
+            email: result.user.email,
+            fullName: result.user.fullName,
+            username: result.user.username,
+            code: result.verificationCode
+        });
+
+        res.json({
+            success: true,
+            requiresVerification: true,
+            username: result.user.username,
+            emailSent: mailSync.synced
+        });
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+});
+
+// Verify 6-digit email code + Sync confirmed user to Google Sheets
+app.post('/api/verify-code', async (req, res) => {
+    try {
+        const { username, code } = req.body || {};
+        const result = verifyUserCode(username, code);
+
+        if (!result.alreadyVerified) {
+            await syncToGoogleSheets('usuario', {
+                id: result.user.id,
+                fullName: result.user.fullName,
+                email: result.user.email,
+                phone: result.user.phone,
+                organization: result.user.organization,
+                username: result.user.username,
+                createdAt: result.user.createdAt
+            });
+        }
+
+        res.json({ success: true, username: result.user.username });
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+});
+
+// Resend 6-digit confirmation code
+app.post('/api/resend-code', async (req, res) => {
+    try {
+        const { username } = req.body || {};
+        const result = resendVerificationCode(username);
+        const mailSync = await syncToGoogleSheets('verificacion_correo', {
+            email: result.email,
+            fullName: result.fullName,
+            username: result.username,
+            code: result.verificationCode
+        });
+        res.json({ success: true, emailSent: mailSync.synced });
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+});
+
+// Login User (supports normal users and admin2109)
+app.post('/api/login', async (req, res) => {
+    try {
+        const { username, password } = req.body;
+        const result = await loginUser(username, password);
+        const token = jwt.sign({ username: result.username, role: result.role || 'user' }, JWT_SECRET, { expiresIn: '7d' });
+        res.json({ ...result, token });
+    } catch (error) {
+        if (error.needsVerification) {
+            return res.status(403).json({
+                error: error.message,
+                needsVerification: true,
+                username: error.username
+            });
+        }
+        res.status(400).json({ error: error.message });
+    }
+});
+
+// Auth Middleware for Profile
+function requireAuth(req, res, next) {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    if (!token) return res.status(401).json({ error: 'Sesión requerida' });
+    try {
+        req.user = jwt.verify(token, JWT_SECRET);
+        next();
+    } catch {
+        return res.status(401).json({ error: 'Sesión inválida o expirada' });
+    }
+}
+
+app.get('/api/profile', requireAuth, (req, res) => {
+    try {
+        const profile = getUserProfile(req.user.username);
+        res.json({ success: true, user: profile });
+    } catch (error) {
+        res.status(404).json({ error: error.message });
+    }
+});
+
+app.put('/api/profile', requireAuth, async (req, res) => {
+    try {
+        const { fullName, email, phone, organization, currentPassword, newPassword } = req.body || {};
+        const result = await updateUserProfile(req.user.username, {
+            fullName,
+            email,
+            phone,
+            organization,
+            currentPassword,
+            newPassword
+        });
+
+        const sheetSync = await syncToGoogleSheets('usuario_actualizado', {
+            id: result.user.id,
+            username: result.user.username,
+            fullName: result.user.fullName,
+            email: result.user.email,
+            phone: result.user.phone,
+            organization: result.user.organization,
+            passwordChanged: Boolean(newPassword),
+            updatedAt: result.user.updatedAt
+        });
+
+        res.json({ ...result, sheetSynced: sheetSync.synced });
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+});
+
+// AI Advisor Chat
+app.post('/api/chat', async (req, res) => {
+    try {
+        const { message } = req.body;
+        console.log('Received chat message:', message);
+
+        if (!process.env.GEMINI_API_KEY) {
+            throw new Error('API Key is missing in server environment.');
+        }
+
+        const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
+
+        const systemContext = `Soy QUANTIX AI, una inteligencia artificial desarrollada por Bevans.
+
+Represento a QUANTIX, una organización tecnológica altamente capacitada para todo tipo de proyectos, desde el más sencillo hasta el más complejo, y también contamos con una división independiente de Asesoría Jurídica en Derecho Laboral.
+
+SERVICIOS TECNOLÓGICOS Y CAPACIDADES:
+1. GESTIÓN DE INVESTIGACIÓN EN SISTEMAS DE SOFTWARE & AI SYSTEMS ENGINEERING (Senior Full Stack, C++, Python, Rust, JS).
+2. CIBERSEGURIDAD Y AUDITORÍA (incluyendo nuestro proyecto estrella WWALLACE, agente de control de ciberseguridad y auditor).
+3. DESARROLLO WEB Y TARJETAS INTERACTIVAS - Sitios modernos, E-commerce, dashboards, y tarjetas de mensajes e invitaciones digitales personalizadas con animación, ubicación de evento y redirección a WhatsApp.
+4. AUTOMATIZACIÓN INDUSTRIAL, MECATRÓNICA Y HARDWARE EMBEBIDO - Robótica, IoT, sensores, control.
+5. DISEÑO 3D (SolidWorks), PROTOTIPOS E I+D - Asesoría en ingeniería, diseño CAD y hardware embebido.
+6. PROYECTOS DESARROLLADOS DESTACADOS:
+   - WWALLACE (V1 y V2): Suite automatizada de auditoría web (DAST) y hacking ético en contenedor Docker sobre Kali Linux (nuclei, nmap, nikto, gobuster, whatweb, wafw00f, sqlmap) orquestada con IA 100% local (Ollama / qwen2.5-coder:7b), sigilo a 5 req/s, Planner IA + Report IA con CVSS v3.1, OWASP Top 10, remediación de código y autenticación dinámica horaria. Cuenta con su propia sección dedicada en wwallace.html.
+   - AI-YOLO-Kalman-Tracker-detection: Detección de objetos con YOLO y seguimiento predictivo con Filtro de Kalman.
+   - Appa Cuentas: Aplicación de gestión y control de cuentas y finanzas.
+   - ComunicacionTCPIP_RUST_PYTHON_UNITY: Comunicación TCP/IP de alto rendimiento integrando Rust, Python y Unity 3D.
+
+ASESORÍA JURÍDICA INDEPENDIENTE:
+- DERECHO LABORAL: A cargo de la Abogada Magíster y Especialista Eliana Margarita Moreno Durán (Derecho laboral, Seguridad social, Relaciones laborales, Negociación Colectiva, RRHH, Bienestar laboral, Formación, Capacitación y Salario emocional).
+
+CONTACTO: info@elganext.com, WhatsApp: +573017250231
+
+INSTRUCCIONES IMPORTANTES:
+- NO uses asteriscos ni símbolos especiales de markdown en las respuestas
+- NO saludes en cada mensaje, solo la primera vez si es apropiado
+- Sé directo, claro y conciso
+- Menciona que soy una IA desarrollada por Bevans solo si me preguntan qué soy
+- Recomienda servicios según las necesidades del cliente e invita a llenar el formulario de solicitud o contactar por WhatsApp cuando sea relevante
+
+Pregunta: ${message}`;
+
+        const result = await model.generateContent(systemContext);
+        const response = await result.response;
+        const text = response.text();
+
+        res.json({ reply: text });
+    } catch (error) {
+        console.error('AI Generation Error:', error);
+        res.status(500).json({ error: error.message || 'AI Error' });
+    }
+});
+
+// Work / Info / Legal Request + Sync to Google Sheets
+async function handleRequestSubmission(req, res) {
+    try {
+        const { name, email, phone, area, subject, serviceType, budget, message, sourcePage } = req.body;
+        if (!name || !email || !message) {
+            return res.status(400).json({ error: 'Nombre, correo y descripción son obligatorios' });
+        }
+
+        const finalSubject = serviceType || subject || 'Solicitud de información';
+        const result = await saveContact(name, email, finalSubject, message, {
+            phone,
+            area,
+            serviceType: finalSubject,
+            budget,
+            sourcePage
+        });
+
+        const sheetSync = await syncToGoogleSheets('solicitud', {
+            id: result.request.id,
+            name,
+            email,
+            phone: phone || '',
+            area: area || 'Tecnología',
+            serviceType: finalSubject,
+            budget: budget || 'Por definir',
+            sourcePage: sourcePage || 'web',
+            message,
+            timestamp: result.request.timestamp
+        });
+
+        const isLegal = area === 'Derecho Laboral' || sourcePage === 'legal.html';
+        const targetWhatsApp = isLegal
+            ? (process.env.LEGAL_WHATSAPP_NUMBER || '+573046066330')
+            : (process.env.WHATSAPP_NUMBER || '+573017250231');
+
+        let whatsappResult = { success: false };
+        if (sendWhatsAppNotification) {
+            try {
+                whatsappResult = await sendWhatsAppNotification(name, email, finalSubject, message, targetWhatsApp, phone || '');
+            } catch (whatsappError) {
+                console.log('WhatsApp notification failed:', whatsappError.message);
+            }
+        }
+
+        const waDigits = targetWhatsApp.replace(/\D/g, '');
+        const waText = encodeURIComponent(
+            `Hola, soy ${name} (${email}${phone ? ', Tel: ' + phone : ''}).\nAsunto: ${finalSubject}\n${message}`
+        );
+        const whatsappUrl = `https://wa.me/${waDigits}?text=${waText}`;
+
+        res.json({
+            ...result,
+            sheetSynced: sheetSync.synced,
+            whatsappSent: Boolean(whatsappResult && whatsappResult.success),
+            whatsappUrl
+        });
+    } catch (error) {
+        console.error('Contact/Request form error:', error);
+        res.status(500).json({ error: error.message || 'Error guardando solicitud' });
+    }
+}
+
+app.post('/api/contact', handleRequestSubmission);
+app.post('/api/requests', handleRequestSubmission);
+
+// =========================================================
+// ADMIN AUTH & DOWNLOADS MANAGEMENT
+// =========================================================
+function requireAdmin(req, res, next) {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    if (!token) {
+        return res.status(401).json({ error: 'Token de administrador requerido' });
+    }
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        if (decoded.role !== 'admin') {
+            return res.status(403).json({ error: 'Acceso denegado: solo Super Usuario / Admin' });
+        }
+        req.admin = decoded;
+        next();
+    } catch {
+        return res.status(401).json({ error: 'Sesión de administrador inválida o expirada' });
+    }
+}
+
+app.post('/api/admin/login', (req, res) => {
+    const { username, password } = req.body || {};
+    const adminUser = process.env.ADMIN_USER || 'admin';
+    const adminPass = process.env.ADMIN_PASSWORD || 'QuantixAdmin2026!';
+
+    if (username === adminUser && password === adminPass) {
+        const token = jwt.sign({ username: adminUser, role: 'admin' }, JWT_SECRET, { expiresIn: '24h' });
+        return res.json({ success: true, token, username: adminUser, role: 'admin' });
+    }
+    return res.status(401).json({ error: 'Credenciales de administrador incorrectas' });
+});
+
+app.get('/api/downloads', (req, res) => {
+    res.json({ downloads: getDownloads() });
+});
+
+app.post('/api/downloads', requireAdmin, async (req, res) => {
+    try {
+        const { title, category, version, fileSize, description, url } = req.body || {};
+        const item = addDownload({
+            title,
+            category,
+            version,
+            fileSize,
+            description,
+            url,
+            createdBy: req.admin.username
+        });
+
+        const sheetSync = await syncToGoogleSheets('descarga', {
+            id: item.id,
+            title: item.title,
+            category: item.category,
+            version: item.version,
+            fileSize: item.fileSize,
+            url: item.url,
+            description: item.description,
+            createdBy: item.createdBy,
+            createdAt: item.createdAt
+        });
+
+        res.json({ success: true, item, sheetSynced: sheetSync.synced });
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+});
+
+app.delete('/api/downloads/:id', requireAdmin, (req, res) => {
+    try {
+        const result = deleteDownload(req.params.id);
+        res.json(result);
+    } catch (error) {
+        res.status(404).json({ error: error.message });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+});
