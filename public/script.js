@@ -439,18 +439,26 @@ function activateSectionVideo(section) {
 
     currentVisibleVideo = vid;
 
-    // Wait 1 second showing the original HD image before fading in and playing with sound
+    // Wait 1 second showing the original HD image before fading in and playing
     videoDelayTimer = setTimeout(() => {
         if (currentVisibleVideo !== vid || vid.style.display === 'none') return;
-        vid.currentTime = 0;
-        vid.classList.add('is-playing');
-        vid.muted = userMuted;
+        if (vid.readyState >= 1) {
+            vid.currentTime = 0;
+        }
+        // Start muted first so browser never blocks video playback, then unmute if allowed
+        vid.muted = true;
         vid.play().then(() => {
+            vid.classList.add('is-playing');
+            if (!userMuted) {
+                vid.muted = false;
+                vid.play().catch(() => {
+                    vid.muted = true;
+                    updateSoundButtonUI();
+                });
+            }
             updateSoundButtonUI();
         }).catch(() => {
-            // Browser blocked unmuted autoplay before first gesture; keep playing muted without changing userMuted
-            vid.muted = true;
-            vid.play().catch(() => {});
+            vid.classList.remove('is-playing');
             updateSoundButtonUI();
         });
     }, 1000);
