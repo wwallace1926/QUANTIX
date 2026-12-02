@@ -13,13 +13,13 @@ Sitio web corporativo y plataforma interactiva de **QUANTIX**, diseñado con est
   - Proyectos destacados en Visión Artificial (`AI-YOLO-Kalman-Tracker`), Finanzas (`Appa Cuentas`), Comunicaciones (`TCP/IP Rust-Python-Unity`) e IoT/Hardware.
 - **Centro de Descargas con Rol Administrador:**
   - Los usuarios comunes pueden filtrar, buscar y descargar archivos/repositorios publicados.
-  - Los usuarios con rol `admin` (ej. `admin2109`) acceden desde el login normal para publicar o eliminar enlaces de descarga.
+  - Los usuarios con rol `admin` (ej. `XXXXXX`) acceden desde el login normal para publicar o eliminar enlaces de descarga.
 - **Registro Seguro y Perfil de Usuario:**
   - Verificación de cuenta por correo electrónico mediante código de 6 dígitos (hash SHA-256, expiración de 15 min y límite de 5 intentos) enviado gratis vía **Google Apps Script (`MailApp`)**.
   - Pestaña de **Mi Perfil** para actualizar datos personales y cambiar contraseña.
 - **Sincronización con Google Sheets & WhatsApp:**
   - Registro automático en Google Sheets (`Usuarios`, `Solicitudes`, `Descargas`) mediante Webhook de Apps Script.
-  - Enrutamiento de solicitudes por WhatsApp (`+57 301 725 0231` para Tecnología y `+57 304 606 6330` para Derecho Laboral).
+  - Enrutamiento de solicitudes por WhatsApp (`+XXXXXXXX` para Tecnología y `+XXXXXX` para Derecho Laboral).
 - **División Jurídica Independiente (Derecho Laboral):**
   - Pestaña con identidad visual propia dedicada a la **Abogada Magíster y Especialista Eliana Margarita Moreno Durán**.
 
@@ -59,14 +59,14 @@ Sitio web corporativo y plataforma interactiva de **QUANTIX**, diseñado con est
 ## Variables de Entorno (`.env` / Render)
 
 ```env
-PORT=3000
+PORT=XXXX
 JWT_SECRET=tu_clave_secreta
-ADMIN_USER=admin2109
-ADMIN_PASSWORD=admin2109
+ADMIN_USER=XXXXXX
+ADMIN_PASSWORD=XXXXXX
 GEMINI_API_KEY=tu_api_key_de_gemini
 GOOGLE_SHEETS_WEBHOOK_URL=https://script.google.com/macros/s/TU_ID/exec
-WHATSAPP_NUMBER=+573017250231
-LEGAL_WHATSAPP_NUMBER=+573046066330
+WHATSAPP_NUMBER=+XXXXXXXXX
+LEGAL_WHATSAPP_NUMBER=+XXXXXXXX
 ```
 
 Consulta [GOOGLE_SHEETS_SETUP.md](./GOOGLE_SHEETS_SETUP.md) y [DEPLOYMENT.md](./DEPLOYMENT.md) para la guía completa de despliegue en **Render**.
