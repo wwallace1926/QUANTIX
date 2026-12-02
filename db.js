@@ -198,9 +198,11 @@ function resendVerificationCode(usernameOrEmail) {
 }
 
 async function loginUser(username, password) {
+    ensureDefaultAdmin();
+    const cleanUser = String(username || '').trim();
     const db = readDb();
     const user = db.users.find(
-        (u) => u.username === username || (u.email && u.email.toLowerCase() === String(username).toLowerCase())
+        (u) => u.username.toLowerCase() === cleanUser.toLowerCase() || (u.email && u.email.toLowerCase() === cleanUser.toLowerCase())
     );
 
     if (!user) {

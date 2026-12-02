@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const bodyParser = require('body-parser');
 const cors = require('cors');
@@ -6,7 +7,6 @@ const jwt = require('jsonwebtoken');
 const { registerUser, verifyUserCode, resendVerificationCode, loginUser, getUserProfile, updateUserProfile, saveContact, getDownloads, addDownload, deleteDownload } = require('./db');
 const { syncToGoogleSheets } = require('./googleSheets');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-require('dotenv').config();
 
 // Try to load WhatsApp, but make it optional
 let sendWhatsAppNotification = null;
@@ -182,7 +182,12 @@ app.post('/api/chat', async (req, res) => {
             throw new Error('API Key is missing in server environment.');
         }
 
-        const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
+        const modelsToTry = [
+            'gemini-2.5-flash',
+            'gemini-2.0-flash',
+            'gemini-flash-latest',
+            'gemini-1.5-flash'
+        ];
 
         const systemContext = `Soy QUANTIX AI, una inteligencia artificial desarrollada por Bevans.
 
@@ -215,9 +220,24 @@ INSTRUCCIONES IMPORTANTES:
 
 Pregunta: ${message}`;
 
-        const result = await model.generateContent(systemContext);
-        const response = await result.response;
-        const text = response.text();
+        let text = '';
+        let lastError = null;
+        for (const modelName of modelsToTry) {
+            try {
+                const model = genAI.getGenerativeModel({ model: modelName });
+                const result = await model.generateContent(systemContext);
+                const response = await result.response;
+                text = response.text();
+                if (text) break;
+            } catch (err) {
+                lastError = err;
+                console.warn(`⚠️ Model ${modelName} failed:`, err.message);
+            }
+        }
+
+        if (!text) {
+            throw lastError || new Error('Todos los modelos de IA están temporalmente ocupados. Intenta de nuevo en unos segundos.');
+        }
 
         res.json({ reply: text });
     } catch (error) {
