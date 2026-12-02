@@ -184,9 +184,11 @@ app.post('/api/chat', async (req, res) => {
 
         const modelsToTry = [
             'gemini-2.5-flash',
+            'gemini-2.5-flash-lite',
             'gemini-2.0-flash',
+            'gemini-2.0-flash-lite',
             'gemini-flash-latest',
-            'gemini-1.5-flash'
+            'gemini-pro-latest'
         ];
 
         const systemContext = `Soy QUANTIX AI, una inteligencia artificial desarrollada por Bevans.
@@ -232,6 +234,33 @@ Pregunta: ${message}`;
             } catch (err) {
                 lastError = err;
                 console.warn(`⚠️ Model ${modelName} failed:`, err.message);
+            }
+        }
+
+        // Dynamic fallback: query available models for this API key if all defaults failed
+        if (!text && typeof fetch === 'function') {
+            try {
+                const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`);
+                const listData = await listRes.json();
+                const available = (listData.models || [])
+                    .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                    .map((m) => m.name.replace(/^models\//, ''))
+                    .filter((name) => !modelsToTry.includes(name));
+
+                for (const modelName of available.slice(0, 4)) {
+                    try {
+                        const model = genAI.getGenerativeModel({ model: modelName });
+                        const result = await model.generateContent(systemContext);
+                        const response = await result.response;
+                        text = response.text();
+                        if (text) break;
+                    } catch (err) {
+                        lastError = err;
+                        console.warn(`⚠️ Dynamic model ${modelName} failed:`, err.message);
+                    }
+                }
+            } catch (listErr) {
+                console.warn('⚠️ ListModels fallback failed:', listErr.message);
             }
         }
 
