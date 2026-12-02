@@ -100,4 +100,58 @@ async function syncToGoogleSheets(sheetType, payload) {
     }
 }
 
-module.exports = { syncToGoogleSheets };
+function getJsonWithRedirects(targetUrl, redirectsLeft = 5) {
+    return new Promise((resolve, reject) => {
+        https.get(targetUrl, (res) => {
+            if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirectsLeft > 0) {
+                res.resume();
+                return getJsonWithRedirects(res.headers.location, redirectsLeft - 1)
+                    .then(resolve)
+                    .catch(reject);
+            }
+            let data = '';
+            res.on('data', (chunk) => { data += chunk; });
+            res.on('end', () => resolve({ status: res.statusCode, text: data }));
+        }).on('error', reject);
+    });
+}
+
+async function fetchDownloadsFromGoogleSheets() {
+    const webhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
+    if (!webhookUrl || webhookUrl.includes('your_google_apps_script')) {
+        return { ok: false, downloads: [] };
+    }
+
+    const separator = webhookUrl.includes('?') ? '&' : '?';
+    const url = `${webhookUrl}${separator}sheetType=descargas`;
+
+    try {
+        let statusCode = 200;
+        let text = '';
+
+        if (typeof fetch === 'function') {
+            const response = await fetch(url, { method: 'GET', redirect: 'follow' });
+            statusCode = response.status;
+            text = await response.text();
+        } else {
+            const res = await getJsonWithRedirects(url);
+            statusCode = res.status;
+            text = res.text;
+        }
+
+        if (statusCode < 200 || statusCode >= 400) {
+            throw new Error(`HTTP ${statusCode}`);
+        }
+
+        const data = JSON.parse(text);
+        if (data && data.ok && Array.isArray(data.downloads)) {
+            return { ok: true, downloads: data.downloads };
+        }
+        return { ok: false, downloads: [] };
+    } catch (error) {
+        console.error('⚠️ Error leyendo descargas desde Google Sheets:', error.message);
+        return { ok: false, downloads: [] };
+    }
+}
+
+module.exports = { syncToGoogleSheets, fetchDownloadsFromGoogleSheets };

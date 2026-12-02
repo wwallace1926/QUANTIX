@@ -102,6 +102,16 @@ function doPost(e) {
         data.description || '',
         data.createdBy || 'admin2109'
       ]);
+    } else if (type === 'eliminar_descarga') {
+      var delSheet = ss.getSheetByName('Descargas');
+      if (delSheet && delSheet.getLastRow() > 1) {
+        var dlRows = delSheet.getDataRange().getValues();
+        for (var j = dlRows.length - 1; j >= 1; j--) {
+          if (String(dlRows[j][0]) === String(data.id)) {
+            delSheet.deleteRow(j + 1);
+          }
+        }
+      }
     } else {
       var reqSheet = ss.getSheetByName('Solicitudes') || ss.insertSheet('Solicitudes');
       if (reqSheet.getLastRow() === 0) {
@@ -130,6 +140,52 @@ function doPost(e) {
   } catch (err) {
     return ContentService
       .createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  try {
+    var sheetType = (e && e.parameter && e.parameter.sheetType) || 'descargas';
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (sheetType === 'descargas') {
+      var dlSheet = ss.getSheetByName('Descargas');
+      if (!dlSheet || dlSheet.getLastRow() <= 1) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ ok: true, downloads: [] }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+
+      var rows = dlSheet.getDataRange().getValues();
+      var downloads = [];
+      for (var i = rows.length - 1; i >= 1; i--) {
+        var r = rows[i];
+        if (!r[2] && !r[6]) continue;
+        downloads.push({
+          id: String(r[0] || ('DL-' + i)),
+          createdAt: r[1] ? String(r[1]) : '',
+          title: String(r[2] || ''),
+          category: String(r[3] || 'Software'),
+          version: String(r[4] || ''),
+          fileSize: String(r[5] || ''),
+          url: String(r[6] || ''),
+          description: String(r[7] || ''),
+          createdBy: String(r[8] || 'admin2109')
+        });
+      }
+
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, downloads: downloads }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.toString(), downloads: [] }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 }

@@ -321,6 +321,14 @@ function getDownloads() {
     return readDb().downloads;
 }
 
+function setDownloads(items) {
+    if (!Array.isArray(items)) return [];
+    const db = readDb();
+    db.downloads = items;
+    writeDb(db);
+    return db.downloads;
+}
+
 function addDownload({ title, category = 'Software', version = '', fileSize = '', description = '', url, createdBy = 'admin' }) {
     if (!title || !url) {
         throw new Error('Título y URL de descarga son obligatorios');
@@ -365,6 +373,7 @@ module.exports = {
     getUsers,
     getContacts,
     getDownloads,
+    setDownloads,
     addDownload,
     deleteDownload,
     findUser

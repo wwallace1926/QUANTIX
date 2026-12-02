@@ -4,8 +4,8 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const path = require('path');
 const jwt = require('jsonwebtoken');
-const { registerUser, verifyUserCode, resendVerificationCode, loginUser, getUserProfile, updateUserProfile, saveContact, getDownloads, addDownload, deleteDownload } = require('./db');
-const { syncToGoogleSheets } = require('./googleSheets');
+const { registerUser, verifyUserCode, resendVerificationCode, loginUser, getUserProfile, updateUserProfile, saveContact, getDownloads, setDownloads, addDownload, deleteDownload } = require('./db');
+const { syncToGoogleSheets, fetchDownloadsFromGoogleSheets } = require('./googleSheets');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 // Try to load WhatsApp, but make it optional
@@ -41,6 +41,7 @@ app.get('/api/health', (req, res) => {
     const sheetUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL || '';
     res.json({
         ok: true,
+        hasGroqKey: Boolean(process.env.GROQ_API_KEY),
         hasGeminiKey: Boolean(key),
         geminiKeyPrefix: key ? key.slice(0, 6) + '...' : 'missing',
         hasSheetsWebhook: Boolean(sheetUrl) && !sheetUrl.includes('your_google_apps_script'),
@@ -195,10 +196,6 @@ app.post('/api/chat', async (req, res) => {
         const replyLang = lang === 'en' ? 'English' : 'Spanish';
         console.log('Received chat message:', message);
 
-        if (!process.env.GEMINI_API_KEY) {
-            throw new Error('API Key is missing in server environment.');
-        }
-
         const modelsToTry = [
             'gemini-2.5-flash',
             'gemini-2.5-flash-lite',
@@ -279,19 +276,76 @@ Pregunta: ${message}`;
             return extractCleanReply(await result.response);
         }
 
-        let text = '';
-        let lastError = null;
-        for (const modelName of modelsToTry) {
+        async function callGroq(promptText) {
+            const groqKey = process.env.GROQ_API_KEY;
+            if (!groqKey || typeof fetch !== 'function') return '';
+            for (const modelName of ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']) {
+                try {
+                    const res = await withTimeout(fetch('https://api.groq.com/openai/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${groqKey}`
+                        },
+                        body: JSON.stringify({
+                            model: modelName,
+                            messages: [{ role: 'user', content: promptText }],
+                            temperature: 0.6,
+                            max_tokens: 500
+                        })
+                    }), 10000);
+                    const data = await res.json();
+                    const reply = data?.choices?.[0]?.message?.content?.trim();
+                    if (res.ok && reply) return reply;
+                    console.warn(`⚠️ Groq ${modelName} failed:`, data?.error?.message || res.status);
+                } catch (err) {
+                    console.warn(`⚠️ Groq ${modelName} error:`, err.message);
+                }
+            }
+            return '';
+        }
+
+        async function callPollinationsFallback(promptText) {
+            if (typeof fetch !== 'function') return '';
             try {
-                text = await callGeminiFast(modelName, systemContext);
-                if (text) break;
+                const res = await withTimeout(fetch('https://text.pollinations.ai/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: promptText }],
+                        model: 'openai'
+                    })
+                }), 12000);
+                if (!res.ok) return '';
+                const reply = (await res.text() || '').trim();
+                return reply;
             } catch (err) {
-                lastError = err;
-                console.warn(`⚠️ Model ${modelName} failed:`, err.message);
+                console.warn('⚠️ Pollinations fallback failed:', err.message);
+                return '';
             }
         }
 
-        if (!text && typeof fetch === 'function') {
+        let text = '';
+        let lastError = null;
+
+        // 1. Try Groq first if configured (free, ultra-fast Llama 3.3)
+        text = await callGroq(systemContext);
+
+        // 2. Try Gemini models if Gemini key is configured
+        if (!text && process.env.GEMINI_API_KEY) {
+            for (const modelName of modelsToTry) {
+                try {
+                    text = await callGeminiFast(modelName, systemContext);
+                    if (text) break;
+                } catch (err) {
+                    lastError = err;
+                    console.warn(`⚠️ Model ${modelName} failed:`, err.message);
+                }
+            }
+        }
+
+        // 3. Dynamic Gemini ListModels fallback
+        if (!text && process.env.GEMINI_API_KEY && typeof fetch === 'function') {
             try {
                 const listRes = await withTimeout(
                     fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`),
@@ -317,9 +371,14 @@ Pregunta: ${message}`;
             }
         }
 
+        // 4. Free zero-key fallback (Pollinations AI) if both Groq and Gemini are unavailable
         if (!text) {
-            lastAiError = lastError ? lastError.message : 'Unknown AI error';
-            console.error('All Gemini models failed:', lastAiError);
+            lastAiError = lastError ? lastError.message : 'Gemini/Groq unavailable';
+            text = await callPollinationsFallback(systemContext);
+        }
+
+        if (!text) {
+            console.error('All AI providers failed:', lastAiError);
             const fallbackReply = lang === 'en'
                 ? 'Our AI servers are experiencing high demand right now. Please try again in a few seconds, or contact us directly via the Requests tab or WhatsApp (+573017250231).'
                 : 'En este momento los servidores de IA tienen alta demanda temporal. Por favor intenta de nuevo en unos segundos, o contáctanos directamente en la pestaña Solicitudes o por WhatsApp (+573017250231).';
@@ -431,8 +490,15 @@ app.post('/api/admin/login', (req, res) => {
     return res.status(401).json({ error: 'Credenciales de administrador incorrectas' });
 });
 
-app.get('/api/downloads', (req, res) => {
-    res.json({ downloads: getDownloads() });
+app.get('/api/downloads', async (req, res) => {
+    let downloads = getDownloads();
+    if (!downloads.length) {
+        const sheetRes = await fetchDownloadsFromGoogleSheets();
+        if (sheetRes.ok && sheetRes.downloads.length) {
+            downloads = setDownloads(sheetRes.downloads);
+        }
+    }
+    res.json({ downloads });
 });
 
 app.post('/api/downloads', requireAdmin, async (req, res) => {
@@ -466,9 +532,10 @@ app.post('/api/downloads', requireAdmin, async (req, res) => {
     }
 });
 
-app.delete('/api/downloads/:id', requireAdmin, (req, res) => {
+app.delete('/api/downloads/:id', requireAdmin, async (req, res) => {
     try {
         const result = deleteDownload(req.params.id);
+        await syncToGoogleSheets('eliminar_descarga', { id: req.params.id });
         res.json(result);
     } catch (error) {
         res.status(404).json({ error: error.message });
