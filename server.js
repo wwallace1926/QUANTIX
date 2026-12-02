@@ -222,6 +222,19 @@ INSTRUCCIONES IMPORTANTES:
 
 Pregunta: ${message}`;
 
+        function extractCleanReply(response) {
+            const parts = response?.candidates?.[0]?.content?.parts;
+            if (Array.isArray(parts) && parts.length > 0) {
+                const nonThought = parts
+                    .filter((p) => !p.thought && typeof p.text === 'string')
+                    .map((p) => p.text)
+                    .join('')
+                    .trim();
+                if (nonThought) return nonThought;
+            }
+            return (response.text() || '').trim();
+        }
+
         let text = '';
         let lastError = null;
         for (const modelName of modelsToTry) {
@@ -229,7 +242,7 @@ Pregunta: ${message}`;
                 const model = genAI.getGenerativeModel({ model: modelName });
                 const result = await model.generateContent(systemContext);
                 const response = await result.response;
-                text = response.text();
+                text = extractCleanReply(response);
                 if (text) break;
             } catch (err) {
                 lastError = err;
@@ -252,7 +265,7 @@ Pregunta: ${message}`;
                         const model = genAI.getGenerativeModel({ model: modelName });
                         const result = await model.generateContent(systemContext);
                         const response = await result.response;
-                        text = response.text();
+                        text = extractCleanReply(response);
                         if (text) break;
                     } catch (err) {
                         lastError = err;
@@ -265,7 +278,27 @@ Pregunta: ${message}`;
         }
 
         if (!text) {
-            throw lastError || new Error('Todos los modelos de IA están temporalmente ocupados. Intenta de nuevo en unos segundos.');
+            // Brief retry on transient 503 high-demand before falling back
+            await new Promise((r) => setTimeout(r, 1200));
+            for (const modelName of ['gemini-2.5-flash-lite', 'gemini-flash-latest']) {
+                try {
+                    const model = genAI.getGenerativeModel({ model: modelName });
+                    const result = await model.generateContent(systemContext);
+                    const response = await result.response;
+                    text = extractCleanReply(response);
+                    if (text) break;
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+        }
+
+        if (!text) {
+            console.error('All Gemini models failed:', lastError?.message);
+            const fallbackReply = lang === 'en'
+                ? 'Our AI servers are experiencing high demand right now. Please try again in a few seconds, or contact us directly via the Requests tab or WhatsApp (+573017250231).'
+                : 'En este momento los servidores de IA tienen alta demanda temporal. Por favor intenta de nuevo en unos segundos, o contáctanos directamente en la pestaña Solicitudes o por WhatsApp (+573017250231).';
+            return res.json({ reply: fallbackReply });
         }
 
         res.json({ reply: text });
