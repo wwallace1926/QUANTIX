@@ -183,12 +183,10 @@ app.post('/api/chat', async (req, res) => {
         }
 
         const modelsToTry = [
-            'gemini-2.5-flash',
             'gemini-2.5-flash-lite',
             'gemini-2.0-flash',
             'gemini-2.0-flash-lite',
-            'gemini-flash-latest',
-            'gemini-pro-latest'
+            'gemini-2.5-flash'
         ];
 
         const systemContext = `Soy QUANTIX AI, una inteligencia artificial desarrollada por Bevans.
@@ -235,12 +233,19 @@ Pregunta: ${message}`;
             return (response.text() || '').trim();
         }
 
+        function withTimeout(promise, ms) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), ms))
+            ]);
+        }
+
         let text = '';
         let lastError = null;
         for (const modelName of modelsToTry) {
             try {
                 const model = genAI.getGenerativeModel({ model: modelName });
-                const result = await model.generateContent(systemContext);
+                const result = await withTimeout(model.generateContent(systemContext), 9000);
                 const response = await result.response;
                 text = extractCleanReply(response);
                 if (text) break;
@@ -250,20 +255,22 @@ Pregunta: ${message}`;
             }
         }
 
-        // Dynamic fallback: query available models for this API key if all defaults failed
         if (!text && typeof fetch === 'function') {
             try {
-                const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`);
+                const listRes = await withTimeout(
+                    fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`),
+                    5000
+                );
                 const listData = await listRes.json();
                 const available = (listData.models || [])
                     .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
                     .map((m) => m.name.replace(/^models\//, ''))
                     .filter((name) => !modelsToTry.includes(name));
 
-                for (const modelName of available.slice(0, 4)) {
+                for (const modelName of available.slice(0, 2)) {
                     try {
                         const model = genAI.getGenerativeModel({ model: modelName });
-                        const result = await model.generateContent(systemContext);
+                        const result = await withTimeout(model.generateContent(systemContext), 8000);
                         const response = await result.response;
                         text = extractCleanReply(response);
                         if (text) break;
@@ -274,22 +281,6 @@ Pregunta: ${message}`;
                 }
             } catch (listErr) {
                 console.warn('⚠️ ListModels fallback failed:', listErr.message);
-            }
-        }
-
-        if (!text) {
-            // Brief retry on transient 503 high-demand before falling back
-            await new Promise((r) => setTimeout(r, 1200));
-            for (const modelName of ['gemini-2.5-flash-lite', 'gemini-flash-latest']) {
-                try {
-                    const model = genAI.getGenerativeModel({ model: modelName });
-                    const result = await model.generateContent(systemContext);
-                    const response = await result.response;
-                    text = extractCleanReply(response);
-                    if (text) break;
-                } catch (err) {
-                    lastError = err;
-                }
             }
         }
 
